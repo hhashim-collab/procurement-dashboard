@@ -1,0 +1,437 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.dash{padding:1.5rem 0;font-family:var(--font-sans)}
+.top-bar{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:1.25rem;flex-wrap:wrap;gap:10px}
+.top-bar h1{font-size:19px;font-weight:500;color:var(--color-text-primary)}
+.top-bar .meta{font-size:12px;color:var(--color-text-secondary);margin-top:3px}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:1.25rem}
+.metric{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:12px 14px}
+.metric .ml{font-size:11px;color:var(--color-text-secondary);margin-bottom:5px}
+.metric .mv{font-size:21px;font-weight:500;color:var(--color-text-primary)}
+.metric .ms{font-size:11px;color:var(--color-text-secondary);margin-top:2px}
+.tabs{display:flex;gap:4px;margin-bottom:1.25rem;flex-wrap:wrap;border-bottom:0.5px solid var(--color-border-tertiary);padding-bottom:8px}
+.tab{padding:5px 13px;font-size:13px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);cursor:pointer;background:transparent;color:var(--color-text-secondary)}
+.tab.active{background:var(--color-text-primary);color:var(--color-background-primary);border-color:var(--color-text-primary)}
+.section{display:none}.section.active{display:block}
+.filter-bar{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;align-items:center}
+.filter-bar label{font-size:12px;color:var(--color-text-secondary)}
+.filter-bar select,.filter-bar input{font-size:12px;padding:4px 8px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-primary)}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{text-align:left;font-size:11px;font-weight:500;color:var(--color-text-secondary);padding:7px 8px;border-bottom:0.5px solid var(--color-border-tertiary);white-space:nowrap}
+td{padding:9px 8px;border-bottom:0.5px solid var(--color-border-tertiary);vertical-align:top;color:var(--color-text-primary)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--color-background-secondary)}
+.badge{display:inline-block;padding:2px 7px;border-radius:20px;font-size:10px;font-weight:500;white-space:nowrap}
+.b-p1{background:#E6F1FB;color:#0C447C}.b-p2{background:#F1EFE8;color:#444441}.b-m{background:#FAEEDA;color:#633806}
+.b-inprocess{background:#EAF3DE;color:#27500A}.b-planning{background:#EEEDFE;color:#3C3489}.b-ongoing{background:#E1F5EE;color:#085041}
+.b-completed{background:#EAF3DE;color:#27500A}.b-atrisk{background:#FCEBEB;color:#A32D2D}.b-delayed{background:#FAEEDA;color:#633806}
+.b-ontrack{background:#EAF3DE;color:#27500A}
+.area-badge{display:inline-block;padding:2px 7px;border-radius:4px;font-size:10px;white-space:nowrap}
+.a-agentic{background:#E6F1FB;color:#0C447C}.a-process{background:#EEEDFE;color:#3C3489}.a-da{background:#E1F5EE;color:#085041}
+.a-people{background:#FAEEDA;color:#633806}.a-tech{background:#FAECE7;color:#712B13}.a-compliance{background:#EAF3DE;color:#27500A}
+.a-vm{background:#FBEAF0;color:#72243E}.a-other{background:#F1EFE8;color:#444441}
+.section-label{font-size:11px;font-weight:500;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:.05em;margin:1rem 0 8px}
+.roi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.roi-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1rem}
+.roi-card h3{font-size:13px;font-weight:500;color:var(--color-text-primary);margin-bottom:10px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.roi-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.roi-field{display:flex;flex-direction:column;gap:3px}
+.roi-field label{font-size:10px;color:var(--color-text-secondary)}
+.roi-field input{border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);padding:5px 8px;font-size:12px;background:var(--color-background-secondary);color:var(--color-text-primary);width:100%}
+.roi-result{margin-top:10px;padding-top:10px;border-top:0.5px solid var(--color-border-tertiary);display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.roi-stat .rl{font-size:10px;color:var(--color-text-secondary)}
+.roi-stat .rv{font-size:16px;font-weight:500;color:var(--color-text-primary)}
+.rv.pos{color:#27500A}.rv.neg{color:#A32D2D}
+.roi-total{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:12px 16px;display:flex;gap:24px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+.roi-total .rt-stat .rl{font-size:11px;color:var(--color-text-secondary)}
+.roi-total .rt-stat .rv{font-size:22px;font-weight:500;color:var(--color-text-primary)}
+.rm-wrap{overflow-x:auto}
+.rm{min-width:640px}
+.rm-header{display:grid;grid-template-columns:170px 1fr 1fr 1fr 1fr;border-bottom:0.5px solid var(--color-border-tertiary);margin-bottom:2px}
+.rm-hcell{font-size:11px;font-weight:500;color:var(--color-text-secondary);padding:6px 8px;text-align:center}
+.rm-hcell:first-child{text-align:left}
+.rm-row{display:grid;grid-template-columns:170px 1fr 1fr 1fr 1fr;border-bottom:0.5px solid var(--color-border-tertiary)}
+.rm-row:last-child{border-bottom:none}
+.rm-label{font-size:12px;font-weight:500;color:var(--color-text-primary);padding:10px 8px}
+.rm-cell{padding:6px 5px;border-left:0.5px solid var(--color-border-tertiary)}
+.rm-item{border-radius:3px;font-size:11px;padding:3px 7px;margin-bottom:3px;line-height:1.35;color:var(--color-text-secondary);background:var(--color-background-secondary)}
+.rm-item.hi1{background:#E6F1FB;color:#0C447C}
+.rm-item.hi2{background:#EEEDFE;color:#3C3489}
+.rm-item.hi3{background:#E1F5EE;color:#085041}
+.team-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.team-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:14px}
+.team-card .tc-name{font-size:13px;font-weight:500;color:var(--color-text-primary)}
+.team-card .tc-role{font-size:11px;color:var(--color-text-secondary);margin-bottom:10px}
+.team-card .tc-q{font-size:11px;margin-bottom:4px}
+.team-card .tc-ql{font-size:10px;color:var(--color-text-secondary)}
+.team-card .tc-qv{color:var(--color-text-primary)}
+.simprow td:nth-child(5){color:var(--color-text-secondary);font-style:italic}
+.hint{font-size:11px;color:var(--color-text-secondary);margin-top:10px;padding:0 2px}
+.empty{font-size:13px;color:var(--color-text-secondary);padding:20px;text-align:center}
+</style>
+
+<div class="dash">
+<h2 class="sr-only" style="position:absolute;left:-9999px">FY27 Procurement Operations Portfolio Dashboard</h2>
+<div class="top-bar">
+  <div>
+    <div class="top-bar h1" style="font-size:19px;font-weight:500;color:var(--color-text-primary)">FY27 Procurement Ops — Portfolio Dashboard</div>
+    <div class="meta">Salesforce GPS Procurement · Updated: <span id="today"></span></div>
+  </div>
+</div>
+
+<div class="metrics" id="metricCards"></div>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('portfolio',this)"><i class="ti ti-layout-grid" aria-hidden="true"></i> All projects</button>
+  <button class="tab" onclick="switchTab('simplification',this)"><i class="ti ti-bolt" aria-hidden="true"></i> Simplification tracker</button>
+  <button class="tab" onclick="switchTab('roadmap',this)"><i class="ti ti-road" aria-hidden="true"></i> Automation roadmap</button>
+  <button class="tab" onclick="switchTab('da',this)"><i class="ti ti-chart-bar" aria-hidden="true"></i> D&A projects</button>
+  <button class="tab" onclick="switchTab('roi',this)"><i class="ti ti-calculator" aria-hidden="true"></i> ROI tracker</button>
+  <button class="tab" onclick="switchTab('team',this)"><i class="ti ti-users" aria-hidden="true"></i> Team focus</button>
+</div>
+
+<div id="portfolio" class="section active">
+  <div class="filter-bar">
+    <label>Area</label>
+    <select id="fArea" onchange="renderPortfolio()"><option value="">All</option><option>Agentic</option><option>Process</option><option>D&A</option><option>People</option><option>Technology</option><option>Compliance</option></select>
+    <label>Priority</label>
+    <select id="fPri" onchange="renderPortfolio()"><option value="">All</option><option>P1</option><option>P2</option><option>Mandatory</option></select>
+    <label>Status</label>
+    <select id="fStat" onchange="renderPortfolio()"><option value="">All</option><option>In Process</option><option>Planning</option><option>Ongoing</option></select>
+  </div>
+  <table><thead><tr><th>Project</th><th>Area</th><th>Priority</th><th>Status</th><th>Quarters</th><th>Owner(s)</th><th>Key outcome</th></tr></thead>
+  <tbody id="portBody"></tbody></table>
+</div>
+
+<div id="simplification" class="section">
+  <div class="filter-bar">
+    <label>Status</label>
+    <select id="fSimpStat" onchange="renderSimp()"><option value="">All</option><option>Completed</option><option>In Progress</option></select>
+    <label>Search</label>
+    <input type="text" id="fSimpSearch" placeholder="filter projects..." oninput="renderSimp()" style="width:160px">
+  </div>
+  <table class="simprow"><thead><tr><th>Project</th><th>Owner</th><th>Status</th><th>Hrs saved</th><th>BPO equiv.</th><th>Completion</th><th>Key benefit</th><th>V2MOM</th></tr></thead>
+  <tbody id="simpBody"></tbody></table>
+  <div id="simpTotals" style="margin-top:12px;display:flex;gap:20px;flex-wrap:wrap"></div>
+</div>
+
+<div id="roadmap" class="section">
+  <div class="rm-wrap"><div class="rm">
+    <div class="rm-header">
+      <div class="rm-hcell">Program</div>
+      <div class="rm-hcell">Q1</div><div class="rm-hcell">Q2</div>
+      <div class="rm-hcell">Q3</div><div class="rm-hcell">Q4</div>
+    </div>
+    <div class="rm-row">
+      <div class="rm-label">Process Automation &amp; Intelligence</div>
+      <div class="rm-cell"><div class="rm-item hi1">POC Agentforce Supply Chain</div><div class="rm-item">POC Process Intelligence</div></div>
+      <div class="rm-cell"><div class="rm-item hi1">Regrello Blueprints</div><div class="rm-item" style="font-size:10px">Supplier onboarding, PIR2PO, Change Orders</div></div>
+      <div class="rm-cell"><div class="rm-item">Extensible onboarding</div></div>
+      <div class="rm-cell"><div class="rm-item hi1">Final PO closure automation (Coupa)</div></div>
+    </div>
+    <div class="rm-row">
+      <div class="rm-label">Agentification &amp; Conversational AI</div>
+      <div class="rm-cell"><div class="rm-item hi2">Slack Skills – Supplier Onboarding</div></div>
+      <div class="rm-cell">
+        <div class="rm-item hi2">Slack Skills Engagement – PIR2PO</div>
+        <div class="rm-item">PIR multi-format support</div>
+        <div class="rm-item">Agentic Actioning (Agreement Mgmt)</div>
+        <div class="rm-item">Omni channel case routing</div>
+        <div class="rm-item">Upstream Agentification PIR to PO</div>
+        <div class="rm-item">Slack Engagement V2</div>
+        <div class="rm-item">Commodity Intake in S360</div>
+      </div>
+      <div class="rm-cell"><div class="rm-item" style="font-style:italic;color:var(--color-text-secondary)">TBD</div></div>
+      <div class="rm-cell"><div class="rm-item" style="font-style:italic;color:var(--color-text-secondary)">TBD</div></div>
+    </div>
+    <div class="rm-row">
+      <div class="rm-label">Data Readiness &amp; Foundations</div>
+      <div class="rm-cell"><div class="rm-item hi3">Data Lineage – Cross Domain</div><div class="rm-item hi3">MPC data on Snowflake</div></div>
+      <div class="rm-cell"><div class="rm-item hi3">Semantic layer (Tableau Next)</div><div class="rm-item">Commodity Reimagine data</div></div>
+      <div class="rm-cell"><div class="rm-item">Data Cloud migration</div><div class="rm-item">Predictive spend models</div></div>
+      <div class="rm-cell"><div class="rm-item">Conversational analytics</div><div class="rm-item">Hyperion tie-in</div></div>
+    </div>
+    <div class="rm-row">
+      <div class="rm-label">Simplification (Completed)</div>
+      <div class="rm-cell"><div class="rm-item">Slack–FinanceForce integration ✓</div><div class="rm-item">PIR2PO validation agent ✓</div><div class="rm-item">M&A Agent ✓</div></div>
+      <div class="rm-cell"><div class="rm-item">P-Card self-serve (M&amp;E)</div><div class="rm-item">Regrello PIR2PO blueprint</div><div class="rm-item">Regrello onboarding blueprint</div></div>
+      <div class="rm-cell"><div class="rm-item" style="font-style:italic;color:var(--color-text-secondary)">Per plan</div></div>
+      <div class="rm-cell"><div class="rm-item" style="font-style:italic;color:var(--color-text-secondary)">Per plan</div></div>
+    </div>
+  </div></div>
+</div>
+
+<div id="da" class="section">
+  <div class="filter-bar">
+    <label>Status</label>
+    <select id="fDAstat" onchange="renderDA()"><option value="">All</option><option>On track</option><option>Delayed</option><option>At Risk</option></select>
+  </div>
+  <table><thead><tr><th>Project</th><th>Owner</th><th>Status</th><th>V2MOM method</th><th>Description</th></tr></thead>
+  <tbody id="daBody"></tbody></table>
+</div>
+
+<div id="roi" class="section">
+  <div id="roiTotalBar" class="roi-total"></div>
+  <div class="section-label">Project-level ROI (actuals from simplification tracker — edit to update)</div>
+  <div class="roi-grid" id="roiCards"></div>
+  <div class="hint">All figures pre-populated from simplification tracker. BPO equiv. uses 2,080 hrs/yr. Edit any field to recalculate. FTE annual rate default: $120K.</div>
+</div>
+
+<div id="team" class="section">
+  <div class="filter-bar">
+    <label>Manager</label>
+    <select id="fMgr" onchange="renderTeam()">
+      <option value="">All</option>
+      <option>Monica Porter</option><option>Kathy Buzon</option><option>Melissa Fardanesh</option>
+    </select>
+    <label>Quarter</label>
+    <select id="fQtr" onchange="renderTeam()">
+      <option value="q1">Q1</option><option value="q2">Q2</option><option value="q3">Q3</option><option value="q4">Q4</option>
+    </select>
+  </div>
+  <div class="team-grid" id="teamGrid"></div>
+</div>
+</div>
+
+<script>
+document.getElementById('today').textContent=new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+
+const areaCls={Agentic:'a-agentic',Process:'a-process','D&A':'a-da',People:'a-people',Technology:'a-tech',Compliance:'a-compliance',VM:'a-vm',Other:'a-other'};
+const statCls={'In Process':'b-inprocess','Planning':'b-planning','Ongoing':'b-ongoing','Completed':'b-completed','At Risk':'b-atrisk','Delayed':'b-delayed','On track':'b-ontrack','In Progress':'b-inprocess'};
+const priCls={P1:'b-p1',P2:'b-p2',Mandatory:'b-m'};
+function badge(t,map){return`<span class="badge ${map[t]||''}">${t}</span>`}
+function areaBadge(a){return`<span class="area-badge ${areaCls[a]||'a-other'}">${a}</span>`}
+
+const projects=[
+  {name:'PIR2PO Agent',area:'Agentic',priority:'P1',status:'In Process',q:'Q1–Q2',owner:'Hala Hashim',outcome:'$550K BPO savings, TAT reduction; GBS automation'},
+  {name:'M&A Agent',area:'Agentic',priority:'P2',status:'In Process',q:'Q1',owner:'Alex Liberatore / Hala',outcome:'Contract analysis, Day 0–30 synergy identification'},
+  {name:'Regrello Adoption',area:'Agentic',priority:'P1',status:'In Process',q:'Q1–Q2',owner:'Hala Hashim',outcome:'Agent-ready process blueprints (PIR2PO + onboarding)'},
+  {name:'Ask Procurement 2.0',area:'Agentic',priority:'P1',status:'In Process',q:'Q2',owner:'Emmanuel Mendoza',outcome:'80% helpdesk deflection; 1.5 FTE saved'},
+  {name:'Apromore',area:'Process',priority:'P1',status:'Planning',q:'Q1–Q2',owner:'Sutej Bhosekar',outcome:'Process mining POC; heat map to roadmap'},
+  {name:'Commodity Risk',area:'Process',priority:'P1',status:'In Process',q:'Q1–Q2',owner:'Julia Lassiter / Shannon Balser',outcome:'Risk rating development; commodity intake in S360'},
+  {name:'3 Pillar Model',area:'Process',priority:'P1',status:'Planning',q:'Q1–Q2',owner:'Mathieu Bradier',outcome:'Closed-loop spend & savings governance with Finance'},
+  {name:'Contract Rate Card Compliance',area:'Process',priority:'P2',status:'Planning',q:'Q2–Q3',owner:'Monica Porter',outcome:'20% reduction in non-Elite staffing spend'},
+  {name:'Rate Card Process',area:'Process',priority:'P2',status:'Planning',q:'Q3',owner:'Kathy Buzon',outcome:'Standardized rate card management process'},
+  {name:'Control Tower',area:'D&A',priority:'P1',status:'In Process',q:'Q1–Q2',owner:'Sutej Bhosekar / Matt McCormack',outcome:'Real-time process performance monitoring; holistic ops view'},
+  {name:'Reporting Transformation',area:'D&A',priority:'P1',status:'In Process',q:'Q1–Q2',owner:'Matt McCormack / Brad Howell',outcome:'Tableau Next – role-based, 360-visibility dashboards'},
+  {name:'Data into D360/Snowflake',area:'D&A',priority:'P2',status:'Ongoing',q:'Q1–Q4',owner:'Matt McCormack',outcome:'Unified source-to-cloud data; MPC & procurement data curated'},
+  {name:'Top Supplier Spend Dashboard',area:'D&A',priority:'P2',status:'Planning',q:'Q3',owner:'Brad Howell',outcome:'Executive spend visibility, negotiation leverage'},
+  {name:'Engagement Plan',area:'People',priority:'P1',status:'In Process',q:'Q1',owner:'Courtney Borne / Isaac Bush',outcome:'High-touch customer engagement; GIS 10-pt improvement'},
+  {name:'Source Up',area:'People',priority:'P1',status:'Ongoing',q:'Q1–Q4',owner:'Monica Porter',outcome:'Team upskilling program'},
+  {name:'India Service Hub',area:'People',priority:'P1',status:'In Process',q:'Q2–Q4',owner:'Melissa Fardanesh',outcome:'Repeatable execution via GPS India Hub'},
+  {name:'GIS Bureaucracy Score',area:'People',priority:'P1',status:'In Process',q:'Q1–Q2',owner:'Monica Porter',outcome:'10-pt process efficiency GIS improvement'},
+  {name:'AI Specialization Redesign',area:'People',priority:'P2',status:'Planning',q:'Q3',owner:'Courtney Borne',outcome:'70% regular AI usage across org'},
+  {name:'CW VMS/MSP',area:'Technology',priority:'Mandatory',status:'In Process',q:'Q1–Q2',owner:'Melissa Fardanesh / Bethany Redrico',outcome:'Contractor workforce mgmt re-implementation'},
+  {name:'Informatica',area:'Technology',priority:'Mandatory',status:'In Process',q:'Q1–Q2',owner:'Melissa Fardanesh / Tiffany Cheng',outcome:'Data integration & lineage foundation (M&A)'},
+  {name:'SOX Controls',area:'Compliance',priority:'P1',status:'Ongoing',q:'Q1–Q4',owner:'Shannon Balser',outcome:'SOX compliance; PUR.20 deprecated, PUR.21 transitioned'},
+  {name:'Audit Remediation',area:'Compliance',priority:'P1',status:'Ongoing',q:'Q1–Q4',owner:'Shannon Balser',outcome:'Remediate prior audit findings; VMS SOX controls'},
+];
+
+const simpProjects=[
+  {name:'Financeforce/Slack–Supplier Onboarding',owner:'',status:'Completed',hrs:2210,bpo:1.0,completion:'FY27 Q1',benefit:'Eliminated email notifications; real-time Slack visibility',v2mom:'Lean Agentic – Supplier Onboarding'},
+  {name:'MPC Data → Snowflake',owner:'Matt McCormack',status:'Completed',hrs:780,bpo:0.5,completion:'FY27 Q1',benefit:'Single source of truth; automated pipelines replacing manual uploads',v2mom:'GPS Value Delivery – Data Structure'},
+  {name:'Lease PO Bulk Update (1,200 POs)',owner:'',status:'Completed',hrs:717,bpo:0.5,completion:'FY27 Q1',benefit:'30% faster project trajectory; streamlined bulk approval framework',v2mom:'Lean Agentic – PO Creation TAT'},
+  {name:'SOX PUR.20/PUR.21 Reduction',owner:'Shannon Balser',status:'Completed',hrs:200,bpo:0.15,completion:'FY27 Q1',benefit:'Deprecated manual control PUR.20; right-sized PUR.21 to Accounting',v2mom:'Trust & Compliance – SOX Effectiveness'},
+  {name:'Lease shift to rate monitoring',owner:'Julia Lassiter',status:'Completed',hrs:100,bpo:0,completion:'FY27 Q1',benefit:'Eliminated recurring RFP overhead; reduced lessor hedging risk',v2mom:'Lean Agentic / GPS Value Delivery'},
+  {name:'Lease equipment $100K threshold',owner:'Julia Lassiter',status:'Completed',hrs:250,bpo:0.2,completion:'FY27 Q1',benefit:'Formalised materiality policy; reduced financial ops complexity',v2mom:'Lean Agentic / GPS Value Delivery'},
+  {name:'Leased equipment signature simplification',owner:'Julia Lassiter',status:'Completed',hrs:250,bpo:0.2,completion:'FY27 Q1',benefit:'Freed sourcing partners from lower-value approval obligations',v2mom:'Lean Agentic / GPS Value Delivery'},
+  {name:'Interest buffer on equipment POs',owner:'Julia Lassiter',status:'Completed',hrs:2400,bpo:1.25,completion:'FY27 Q1',benefit:'Freed lease admin & approvers for higher-value work',v2mom:'Lean Agentic / GPS Value Delivery'},
+  {name:'PIR2PO Validation Agent',owner:'Hala Hashim',status:'Completed',hrs:3016,bpo:1.5,completion:'FY27 Q1',benefit:'Decision support, document extraction & accurate PIR classification',v2mom:'Lean Agentic – Agent Automation'},
+  {name:'M&A Agent',owner:'Hala Hashim',status:'Completed',hrs:596,bpo:0.5,completion:'FY27 Q1',benefit:'Day 0–30 supplier terms analysis; contract synergy identification',v2mom:'Lean Agentic – Agent Automation'},
+  {name:'Regrello PIR2PO Blueprint',owner:'Hala Hashim',status:'In Progress',hrs:0,bpo:0,completion:'Q2 FY27',benefit:'PIR2PO workflow automation; Slack-first approach',v2mom:'Lean Agentic – PO TAT'},
+  {name:'Regrello Supplier Onboarding Blueprint',owner:'Hala Hashim',status:'In Progress',hrs:0,bpo:0,completion:'Q2 FY27',benefit:'Onboarding workflow automation; Slack-first approach',v2mom:'Lean Agentic – Supplier Onboarding'},
+  {name:'P-Card self-serve (M&E)',owner:'Tuaha Buksh',status:'In Progress',hrs:2450,bpo:1.0,completion:'Q2 FY27',benefit:'Low-dollar M&E transactions self-serve; 12-day process reduction',v2mom:'Lean Agentic / GPS Value Delivery'},
+];
+
+const daProjects=[
+  {name:'Unified Security & Access Management (RLS)',owner:'Brad Howell',status:'On track',v2mom:'Data Structure Consistency',desc:'Row-level security across all datasets with role-based access controls'},
+  {name:'Data Lineage',owner:'Sutej Bhosekar',status:'On track',v2mom:'Data Structure Consistency',desc:'Document downstream access and usage of procurement datasets with DET'},
+  {name:'Commodity Reimagine',owner:'Julia Lassiter',status:'On track',v2mom:'Data Structure Consistency',desc:'Data remapping to support Commodity Reimagine project'},
+  {name:'"One Finance" Synchronization',owner:'Matt McCormack',status:'On track',v2mom:'3-Pillar Model / Finance Governance',desc:'Align data definitions with Finance; bridge Procurement data to Hyperion'},
+  {name:'AI Integration / Predictive Insights',owner:'Matt McCormack',status:'On track',v2mom:'Lean Agentic Enterprise',desc:'Expand AI insights; predictive spend & advanced risk analytics models'},
+  {name:'Conversational Analytics / Tableau Next / Slack',owner:'Mohammad Talha Sunny',status:'On track',v2mom:'Lean Agentic Enterprise',desc:'Natural language querying of procurement data; Slackbot; Tableau Next migration'},
+  {name:'Dashboard Portfolio Expansion',owner:'Brad Howell',status:'On track',v2mom:'PO TAT / Tableau Pipeline',desc:'Dashboards for data center, M&A, CW, MPC, Risk, Approver TAT via Regrello'},
+  {name:'GPS Control Tower',owner:'Matt McCormack / Sutej',status:'On track',v2mom:'Service Operations Hub',desc:'Holistic actionable view of all procurement operations'},
+  {name:'MPC & Procurement Data Curation (Snowflake)',owner:'Matt McCormack',status:'On track',v2mom:'Data Structure Consistency',desc:'Centralize MPC data in Snowflake; single source of truth data layer'},
+  {name:'Dashboard / Dataset Performance Optimization',owner:'Brad Howell',status:'On track',v2mom:'Data Structure Consistency',desc:'Repoint dashboards to curated tables; improve compute and visual performance'},
+  {name:'Supplier/Customer Mapping',owner:'Mohammad Talha Sunny',status:'On track',v2mom:'Data Structure Consistency',desc:'Automate S360 account mapping to supplier parents; link customer/supplier records'},
+  {name:'Unified Procurement Dashboard',owner:'Matt McCormack',status:'On track',v2mom:'Unified Procurement Dashboard',desc:'Single dashboard joining all procurement data with all key metrics'},
+  {name:'Adoption of Finance Data Governance',owner:'Matt McCormack',status:'On track',v2mom:'Finance Governance',desc:'Adopt Finance data governance model; flesh out GPS implementation'},
+  {name:'Coupa in D360',owner:'Matt McCormack',status:'Delayed',v2mom:'Data Structure Consistency',desc:'Move all Coupa data into Snowflake D360 for enterprise reporting'},
+  {name:'D360 Additional Source Planning',owner:'Vivian Sun',status:'Delayed',v2mom:'Data Readiness',desc:'Add sourcing data from S360, Scout, Fieldglass etc. into D360'},
+];
+
+const teamMembers=[
+  {name:'Monica Porter',role:'VP, Procurement',mgr:'Jennifer Browne',q1:'Finalize V2MOM; CKO follow-up; M&A Agent; Engagement plan; Process simplification plan; Control Tower mapping',q2:'Robin QBR; leader offsite',q3:'Robin QBR; Dreamforce',q4:'Robin QBR'},
+  {name:'Melissa Fardanesh',role:'Sr. Director, Procurement Enablement',mgr:'Monica Porter',q1:'Informatica integration; MSP onboarding; VMS reimplementation; CW process review',q2:'Informatica; CW process optimization',q3:'CW process optimization',q4:'CW process optimization'},
+  {name:'Kathy Buzon',role:'Director, Procurement Operations',mgr:'Monica Porter',q1:'UAT lead (SLM, CLM, MPC, Agent); supplier onboarding simplification; INFA/new entity; MPC R3; Control Tower mapping',q2:'UAT lead; purchasing/onboarding simplification; MPC R3; supplier onboarding with Agents',q3:'Same as Q2',q4:'Same as Q2'},
+  {name:'Mathieu Bradier',role:'Sr. Director, Process Excellence',mgr:'Monica Porter',q1:'Commodity risk rating; Process Simplification Plan; MPC R3; commodities implementation',q2:'Process Simplification execution; MPC R3',q3:'Process simplification execution',q4:'Process simplification execution'},
+  {name:'Matt McCormack',role:'Director, Reporting & Analytics',mgr:'Monica Porter',q1:'Scrubbed data → Tableau Next; unified procurement dashboard; repoint dashboards; MPC Snowflake curation',q2:'Semantic layer test/refine; commodity reimagine data; role-based security rollout',q3:'Data Cloud migration; predictive spend models',q4:'Conversational analytics; Hyperion tie-in'},
+  {name:'Brad Howell',role:'Procurement Manager, R&A',mgr:'Monica Porter',q1:'New dashboards (Exec Spend, COI, M&A); MPC updates; small biz dashboard; RLS automation',q2:'Repoint dashboards; commodity reimagine data; data definitions maintenance',q3:'Predictive & advanced analytics; AI-enabled insights; Data Cloud migration',q4:'Automated small biz dashboards; predictive analytics; risk dashboard automation'},
+  {name:'Sutej Bhosekar',role:'Director, Procurement Process',mgr:'Monica Porter',q1:'Data asset hydration; Data Lineage POC; Simplification Plan & op model; Process Mining POC (Apromore); Control Tower mapping',q2:'Publish Data Lineage; maintain hydration; data quality standards; SLM & PIR2PO workflows in prod; Apromore operating model',q3:'Unified data with trust monitoring; AI-ready data; process simplification plan execution',q4:'Per Q3 plan'},
+  {name:'Shannon Balser',role:'Sr. Procurement Compliance & SOX Mgr',mgr:'Kathy Buzon',q1:'SOX/Audit; commodity risk; FY26 governance close; Cloud Billing SOX; CO routing policy; MPC SOX approvals',q2:'SOX/Audit; commodity risk; MPC SOX approvals; F&S SOX automation; PUR.24 Tableau; VMS SOX',q3:'Same as Q2',q4:'SOX/Audit; commodity risk; Service Start/End dashboard; VMS SOX; annual policy reviews'},
+  {name:'Amy Buck',role:'Procurement Manager, Operations',mgr:'Kathy Buzon',q1:'INFA agreements; ProServ onboarding simplification; CLM UAT',q2:'Same as Q1',q3:'ProServ simplification; CLM UAT',q4:'Same as Q3'},
+  {name:'Julia Lassiter',role:'Procurement Manager, Operations',mgr:'Kathy Buzon',q1:'Commodity risk; lease activities; S360 commodity enhancements; CLM UAT; agreement clean-up',q2:'Same as Q1',q3:'Same as Q1',q4:'Same as Q1'},
+  {name:'Emmanuel Mendoza',role:'Procurement Analyst, Operations',mgr:'Kathy Buzon',q1:'UAT (MPC, Slack, Omnichannel); Regrello automation research; Ask Procurement agent; Basecamp page',q2:'UAT; Ask Procurement agent; Basecamp',q3:'Same as Q2',q4:'Same as Q2'},
+  {name:'Hala Hashim',role:'Director, Procurement PMO',mgr:'Melissa Fardanesh',q1:'Robin QBR support; process improvement execution; portfolio mgmt; ROI standards rollout',q2:'Robin QBR; process improvements; portfolio; ROI development',q3:'Same as Q2',q4:'Same as Q2'},
+  {name:'Courtney Borne',role:'Sr. Manager, Procurement CMO',mgr:'Melissa Fardanesh',q1:'Engagement plan (training, comms, VOC); MPC3 change management',q2:'Same as Q1',q3:'Engagement plan deliverables',q4:'Engagement plan deliverables'},
+  {name:'Alex Liberatore',role:'Sr. Manager, M&A Integration',mgr:'Melissa Fardanesh',q1:'M&A Agent next phase; Informatica; other acquisitions',q2:'Informatica; other acquisitions',q3:'Same as Q2',q4:'Other acquisition integration'},
+  {name:'Mohammad Talha Sunny',role:'Data Analyst IV [C]',mgr:'Monica Porter',q1:'1M+ deck automation refinement; S360 supplier parent mapping; Snowflake AI / Tableau Next testing',q2:'Tableau Next & Slackbot solutions',q3:'TBD',q4:'TBD'},
+];
+
+function renderMetrics(){
+  const totalHrs=simpProjects.filter(p=>p.status==='Completed').reduce((s,p)=>s+p.hrs,0);
+  const totalBPO=simpProjects.filter(p=>p.status==='Completed').reduce((s,p)=>s+p.bpo,0);
+  const completedSimp=simpProjects.filter(p=>p.status==='Completed').length;
+  document.getElementById('metricCards').innerHTML=`
+    <div class="metric"><div class="ml">Portfolio projects</div><div class="mv">${projects.length}</div><div class="ms">6 key areas</div></div>
+    <div class="metric"><div class="ml">D&A projects</div><div class="mv">${daProjects.length}</div><div class="ms">${daProjects.filter(p=>p.status==='On track').length} on track, ${daProjects.filter(p=>p.status==='Delayed').length} delayed</div></div>
+    <div class="metric"><div class="ml">Simplifications</div><div class="mv">${completedSimp}</div><div class="ms">${simpProjects.filter(p=>p.status==='In Progress').length} in progress</div></div>
+    <div class="metric"><div class="ml">Hours saved (completed)</div><div class="mv">${(totalHrs/1000).toFixed(1)}K</div><div class="ms">${totalBPO.toFixed(1)} BPO equiv.</div></div>
+    <div class="metric"><div class="ml">Team members tracked</div><div class="mv">${teamMembers.length}</div><div class="ms">across 3 reporting lines</div></div>
+  `;
+}
+
+function renderPortfolio(){
+  const area=document.getElementById('fArea').value;
+  const pri=document.getElementById('fPri').value;
+  const stat=document.getElementById('fStat').value;
+  const rows=projects.filter(p=>(!area||p.area===area)&&(!pri||p.priority===pri)&&(!stat||p.status===stat));
+  document.getElementById('portBody').innerHTML=rows.length?rows.map(p=>`<tr>
+    <td style="font-weight:500;min-width:140px">${p.name}</td>
+    <td>${areaBadge(p.area)}</td>
+    <td>${badge(p.priority,priCls)}</td>
+    <td>${badge(p.status,statCls)}</td>
+    <td style="color:var(--color-text-secondary);white-space:nowrap">${p.q}</td>
+    <td style="color:var(--color-text-secondary);font-size:11px;min-width:120px">${p.owner}</td>
+    <td style="color:var(--color-text-secondary);font-size:11px;min-width:180px">${p.outcome}</td>
+  </tr>`).join(''):`<tr><td colspan="7" class="empty">No projects match.</td></tr>`;
+}
+
+function renderSimp(){
+  const stat=document.getElementById('fSimpStat').value;
+  const q=(document.getElementById('fSimpSearch').value||'').toLowerCase();
+  const rows=simpProjects.filter(p=>
+    (!stat||p.status===stat)&&
+    (!q||p.name.toLowerCase().includes(q)||p.owner.toLowerCase().includes(q))
+  );
+  const completed=rows.filter(p=>p.status==='Completed');
+  document.getElementById('simpBody').innerHTML=rows.length?rows.map(p=>`<tr>
+    <td style="font-weight:500;min-width:150px">${p.name}</td>
+    <td style="font-size:11px;color:var(--color-text-secondary)">${p.owner||'—'}</td>
+    <td>${badge(p.status,statCls)}</td>
+    <td style="text-align:right">${p.hrs?p.hrs.toLocaleString():'—'}</td>
+    <td style="text-align:right">${p.bpo?p.bpo.toFixed(2):'—'}</td>
+    <td style="color:var(--color-text-secondary);white-space:nowrap">${p.completion}</td>
+    <td style="color:var(--color-text-secondary);font-size:11px;min-width:180px">${p.benefit}</td>
+    <td style="color:var(--color-text-secondary);font-size:10px">${p.v2mom}</td>
+  </tr>`).join(''):`<tr><td colspan="8" class="empty">No items.</td></tr>`;
+  const tHrs=completed.reduce((s,p)=>s+p.hrs,0);
+  const tBPO=completed.reduce((s,p)=>s+p.bpo,0);
+  document.getElementById('simpTotals').innerHTML=`
+    <div class="metric" style="flex:0 0 auto"><div class="ml">Total hours saved</div><div class="mv">${tHrs.toLocaleString()}</div><div class="ms">completed items</div></div>
+    <div class="metric" style="flex:0 0 auto"><div class="ml">BPO equiv.</div><div class="mv">${tBPO.toFixed(2)}</div><div class="ms">FTE equiv. (2080 hrs)</div></div>
+    <div class="metric" style="flex:0 0 auto"><div class="ml">$ value (est. $60/hr)</div><div class="mv">$${(tHrs*60/1000).toFixed(0)}K</div><div class="ms">internal labor value</div></div>
+  `;
+}
+
+function renderDA(){
+  const stat=document.getElementById('fDAstat').value;
+  const rows=daProjects.filter(p=>!stat||p.status===stat);
+  document.getElementById('daBody').innerHTML=rows.map(p=>`<tr>
+    <td style="font-weight:500;min-width:160px">${p.name}</td>
+    <td style="color:var(--color-text-secondary);font-size:11px">${p.owner}</td>
+    <td>${badge(p.status,statCls)}</td>
+    <td style="font-size:11px;color:var(--color-text-secondary)">${p.v2mom}</td>
+    <td style="font-size:11px;color:var(--color-text-secondary);min-width:200px">${p.desc}</td>
+  </tr>`).join('');
+}
+
+const FTE_RATE=120000;
+const roiData=[
+  {name:'PIR2PO Validation Agent',area:'Agentic',invested:150000,hrsaved:3016,bpo:1.5,bpoSavings:550000,timeline:'Q1'},
+  {name:'M&A Agent',area:'Agentic',invested:80000,hrsaved:596,bpo:0.5,bpoSavings:0,timeline:'Q1'},
+  {name:'Slack–FinanceForce Integration',area:'Agentic',invested:40000,hrsaved:2210,bpo:1.0,bpoSavings:0,timeline:'Q1'},
+  {name:'Interest buffer on equipment POs',area:'Process',invested:10000,hrsaved:2400,bpo:1.25,bpoSavings:0,timeline:'Q1'},
+  {name:'P-Card self-serve (M&E)',area:'Process',invested:30000,hrsaved:2450,bpo:1.0,bpoSavings:0,timeline:'Q2'},
+  {name:'MPC Data → Snowflake',area:'D&A',invested:50000,hrsaved:780,bpo:0.5,bpoSavings:0,timeline:'Q1'},
+];
+
+function calcAndRender(){
+  let totBenefit=0,totInvested=0;
+  const cards=roiData.map((p,i)=>{
+    const inv=p.invested,hr=p.hrsaved,bpo=p.bpoSavings;
+    const fteVal=(hr/2080)*FTE_RATE;
+    const benefit=fteVal+bpo;
+    totBenefit+=benefit; totInvested+=inv;
+    const net=benefit-inv;
+    const roi=inv>0?((net/inv)*100).toFixed(0):'N/A';
+    return`<div class="roi-card">
+      <h3>${areaBadge(p.area)} ${p.name} <span style="font-weight:400;font-size:11px;color:var(--color-text-secondary)">${p.timeline}</span></h3>
+      <div class="roi-fields">
+        <div class="roi-field"><label>Investment ($)</label><input type="number" id="ri_${i}" value="${inv}" oninput="recalc(${i})"></div>
+        <div class="roi-field"><label>Hours saved</label><input type="number" id="rh_${i}" value="${hr}" oninput="recalc(${i})"></div>
+        <div class="roi-field"><label>FTE annual rate ($)</label><input type="number" id="rr_${i}" value="${FTE_RATE}" oninput="recalc(${i})"></div>
+        <div class="roi-field"><label>BPO / other savings ($)</label><input type="number" id="rb_${i}" value="${bpo}" oninput="recalc(${i})"></div>
+      </div>
+      <div class="roi-result">
+        <div class="roi-stat"><div class="rl">Total benefit</div><div class="rv" id="rben_${i}">$${Math.round(benefit).toLocaleString()}</div></div>
+        <div class="roi-stat"><div class="rl">Net value</div><div class="rv ${net>=0?'pos':'neg'}" id="rnet_${i}">${net>=0?'+':''}$${Math.round(net).toLocaleString()}</div></div>
+        <div class="roi-stat"><div class="rl">ROI</div><div class="rv ${net>=0?'pos':'neg'}" id="rroi_${i}">${roi}%</div></div>
+      </div>
+    </div>`;
+  });
+  document.getElementById('roiCards').innerHTML=cards.join('');
+  const totalNet=totBenefit-totInvested;
+  document.getElementById('roiTotalBar').innerHTML=`
+    <div class="rt-stat"><div class="rl">Total investment</div><div class="rv">$${Math.round(totInvested).toLocaleString()}</div></div>
+    <div class="rt-stat"><div class="rl">Total benefit</div><div class="rv">$${Math.round(totBenefit).toLocaleString()}</div></div>
+    <div class="rt-stat"><div class="rl">Net value</div><div class="rv ${totalNet>=0?'pos':'neg'}">${totalNet>=0?'+':''}$${Math.round(totalNet).toLocaleString()}</div></div>
+    <div class="rt-stat"><div class="rl">Portfolio ROI</div><div class="rv ${totalNet>=0?'pos':'neg'}">${totInvested>0?((totalNet/totInvested)*100).toFixed(0):'N/A'}%</div></div>
+  `;
+}
+function recalc(i){
+  const inv=parseFloat(document.getElementById(`ri_${i}`).value)||0;
+  const hr=parseFloat(document.getElementById(`rh_${i}`).value)||0;
+  const rate=parseFloat(document.getElementById(`rr_${i}`).value)||0;
+  const bpo=parseFloat(document.getElementById(`rb_${i}`).value)||0;
+  const benefit=(hr/2080)*rate+bpo;
+  const net=benefit-inv;
+  const roi=inv>0?((net/inv)*100).toFixed(0):'N/A';
+  document.getElementById(`rben_${i}`).textContent='$'+Math.round(benefit).toLocaleString();
+  const ne=document.getElementById(`rnet_${i}`);
+  ne.textContent=(net>=0?'+':'')+'$'+Math.round(net).toLocaleString();
+  ne.className='rv '+(net>=0?'pos':'neg');
+  const re=document.getElementById(`rroi_${i}`);
+  re.textContent=roi+'%';
+  re.className='rv '+(net>=0?'pos':'neg');
+}
+
+function renderTeam(){
+  const mgr=document.getElementById('fMgr').value;
+  const qtr=document.getElementById('fQtr').value;
+  const filtered=teamMembers.filter(m=>!mgr||(mgr==='Kathy Buzon'?m.mgr.includes('Kathy'):m.mgr===mgr));
+  document.getElementById('teamGrid').innerHTML=filtered.map(m=>`
+    <div class="team-card">
+      <div class="tc-name">${m.name}</div>
+      <div class="tc-role">${m.role} · <span style="color:var(--color-text-secondary)">→ ${m.mgr}</span></div>
+      <div class="tc-q"><span class="tc-ql">Focus ${qtr.toUpperCase()}: </span><span class="tc-qv">${m[qtr]||'—'}</span></div>
+    </div>
+  `).join('');
+}
+
+function switchTab(id,el){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  el.classList.add('active');
+}
+
+renderMetrics();
+renderPortfolio();
+renderSimp();
+renderDA();
+calcAndRender();
+renderTeam();
+</script>
